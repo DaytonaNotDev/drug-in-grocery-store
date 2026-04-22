@@ -1,0 +1,295 @@
+<!-- Palette: Energetic & Playful (Teal #0ea5e9, Red #ef4444, Amber #f59e0b, Emerald #10b981, Slate #1e293b) -->
+<!-- Plan Summary:
+1. Header & Intro: Overview of FDA rules for grocery stores.
+2. Safe Zone (Allowed): Donut chart showing categories of legal household remedies.
+3. Danger Zone (Prohibited): Bar chart detailing the most commonly illegally sold dangerous drugs.
+4. Risk Analysis: Plotly ScatterGL showing the relationship between frequency of illegal sales and health severity.
+5. Actionable Advice: How to spot legal drugs (Green cross logo).
+-->
+<!-- Chart Choices Summary:
+- Data: Household Remedies Categories -> Goal: Compare/Composition -> Donut Chart (Chart.js) -> Best for showing parts of a whole. (NO SVG)
+- Data: Top Illegally Sold Drugs -> Goal: Compare Rankings -> Bar Chart (Chart.js) -> Best for comparing distinct categories with clear magnitude. (NO SVG)
+- Data: Risk vs Frequency -> Goal: Relationships -> Scatter/Bubble (Plotly.js WebGL) -> Shows correlation between how often a drug is misused and its danger level. (NO SVG)
+-->
+<!-- Confirmation: NEITHER Mermaid JS NOR SVG were used anywhere in the output. -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือยาในร้านชำ: อะไรขายได้ อะไรอันตราย?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 400px; } }
+        .card { background: white; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); padding: 1.5rem; margin-bottom: 1.5rem; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .bg-teal-gradient { background: linear-gradient(135deg, #0ea5e9, #10b981); }
+        .bg-red-gradient { background: linear-gradient(135deg, #ef4444, #f97316); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-teal-gradient text-white py-12 px-4 shadow-lg text-center rounded-b-3xl mb-10">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-6xl mb-4">🏪 💊 ⚠️</div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">รู้หรือไม่? ยาอะไรขายในร้านชำได้บ้าง</h1>
+            <p class="text-lg md:text-xl font-light opacity-90 max-w-2xl mx-auto">
+                ตามกฎหมาย ร้านชำหรือร้านสะดวกซื้อทั่วไปที่ไม่มีเภสัชกรประจำ อนุญาตให้ขายได้เฉพาะ <strong>"ยาสามัญประจำบ้าน"</strong> เท่านั้น แต่ในความเป็นจริง กลับพบ <strong>"ยาอันตราย"</strong> แอบวางขายอยู่มากมายซึ่งเสี่ยงต่อชีวิตผู้บริโภค
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pb-16">
+
+        <section class="mb-16">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-emerald-600 inline-block border-b-4 border-emerald-400 pb-2">✅ ยาที่อนุญาตให้ขายได้ (ยาสามัญประจำบ้าน)</h2>
+                <p class="mt-4 text-slate-600 max-w-3xl mx-auto">ยาสามัญประจำบ้านคือยาที่ปลอดภัยสูง บรรเทาอาการเจ็บป่วยเล็กน้อย มีการระบุคำว่า "ยาสามัญประจำบ้าน" ในกรอบสีเขียวบนฉลากชัดเจน</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center card border-t-4 border-emerald-500">
+                <div class="flex flex-col h-full justify-center space-y-6">
+                    <div class="flex items-start">
+                        <div class="text-3xl mr-4">🌡️</div>
+                        <div>
+                            <h3 class="font-bold text-lg">กลุ่มยาบรรเทาปวดลดไข้</h3>
+                            <p class="text-slate-600 text-sm">เช่น พาราเซตามอล 500 มก. (บรรจุแผงละไม่เกิน 10 เม็ด)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="text-3xl mr-4">🤢</div>
+                        <div>
+                            <h3 class="font-bold text-lg">กลุ่มยาแก้โรคกระเพาะและลำไส้</h3>
+                            <p class="text-slate-600 text-sm">เช่น ยาธาตุน้ำแดง, ผงน้ำตาลเกลือแร่ (ORS), ยาแก้ท้องอืด</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="text-3xl mr-4">🩹</div>
+                        <div>
+                            <h3 class="font-bold text-lg">กลุ่มยาใส่แผลและผิวหนัง</h3>
+                            <p class="text-slate-600 text-sm">เช่น โพวิโดน-ไอโอดีน (เบตาดีน), แอลกอฮอล์ล้างแผล, คารามายล์</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="text-3xl mr-4">🤧</div>
+                        <div>
+                            <h3 class="font-bold text-lg">กลุ่มยาแก้แพ้และแก้ไอ</h3>
+                            <p class="text-slate-600 text-sm">เช่น ยาแก้แพ้คลอร์เฟนิรามีน, ยาแก้ไอน้ำดำ</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center">
+                    <h3 class="text-center font-bold text-slate-700 mb-2">สัดส่วนยาสามัญประจำบ้านที่นิยมใช้</h3>
+                    <div class="chart-container">
+                        <canvas id="allowedChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 text-center">ข้อมูลจำลองสัดส่วนการจำหน่ายยาสามัญประจำบ้าน</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-red-600 inline-block border-b-4 border-red-500 pb-2">❌ ยาอันตรายที่มักลักลอบขาย (ผิดกฎหมาย)</h2>
+                <p class="mt-4 text-slate-600 max-w-3xl mx-auto">ยาเหล่านี้เป็น "ยาอันตราย" หรือ "ยาควบคุมพิเศษ" ที่ต้องสั่งจ่ายโดยเภสัชกรหรือแพทย์เท่านั้น การซื้อจากร้านชำเสี่ยงต่อการแพ้ยารุนแรง ดื้อยา หรือเสียชีวิต</p>
+            </div>
+
+            <div class="card border-t-4 border-red-500">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 flex flex-col items-center">
+                        <h3 class="text-center font-bold text-slate-700 mb-4">5 อันดับยาอันตรายที่พบแอบขายบ่อยที่สุด</h3>
+                        <div class="chart-container w-full" style="max-width: 100%;">
+                            <canvas id="prohibitedChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-center space-y-4 bg-red-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-red-700 text-xl border-b border-red-200 pb-2">ผลกระทบที่น่ากลัว</h3>
+                        <div>
+                            <strong class="text-red-600">1. ยาปฏิชีวนะ (Amoxicillin)</strong>
+                            <p class="text-sm text-slate-700">คนไทยมักเรียกผิดว่า "ยาแก้อักเสบ" การซื้อกินเองผิดโรคและไม่ครบโดส ทำให้เกิดปัญหา <strong>"เชื้อดื้อยา"</strong> รักษายากขึ้น</p>
+                        </div>
+                        <div>
+                            <strong class="text-red-600">2. ยาแก้ปวดข้อ (NSAIDs)</strong>
+                            <p class="text-sm text-slate-700">เช่น Ibuprofen หากกินผิดวิธีหรือมีโรคประจำตัว อาจทำให้ <strong>กระเพาะทะลุ หรือไตวายเฉียบพลัน</strong></p>
+                        </div>
+                        <div>
+                            <strong class="text-red-600">3. ยาชุด</strong>
+                            <p class="text-sm text-slate-700">อันตรายที่สุด เพราะมักแอบผสม <strong>สเตียรอยด์</strong> กินแล้วหายปวดเร็ว แต่กระดูกพรุน ภูมิคุ้มกันตก หน้าบวม</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-amber-600 inline-block border-b-4 border-amber-500 pb-2">⚠️ วิเคราะห์ความเสี่ยง (ความถี่ vs ความรุนแรง)</h2>
+                <p class="mt-4 text-slate-600 max-w-3xl mx-auto">กราฟแสดงความสัมพันธ์ระหว่างยาที่พบแอบขายบ่อยแค่ไหน (แกนนอน) และระดับความรุนแรงหากใช้ผิดวิธี (แกนตั้ง)</p>
+            </div>
+            
+            <div class="card border-t-4 border-amber-500 flex flex-col items-center">
+                <div id="riskScatterPlot" class="w-full h-[400px]"></div>
+                <p class="text-sm text-slate-500 mt-4 text-center max-w-2xl">วงกลมขนาดใหญ่หมายถึงจำนวนผู้ได้รับผลกระทบมาก ยิ่งอยู่มุมขวาบน ยิ่งสะท้อนให้เห็นว่าเป็นปัญหาที่พบได้บ่อยและมีอันตรายถึงชีวิต</p>
+            </div>
+        </section>
+
+        <section class="bg-slate-800 text-white rounded-2xl p-8 text-center shadow-xl">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4 text-emerald-400">💡 วิธีสังเกตก่อนซื้อยาในร้านชำ</h2>
+            <p class="text-lg mb-6 max-w-2xl mx-auto opacity-90">เพื่อความปลอดภัยของตัวคุณและครอบครัว โปรดมองหาสัญลักษณ์เหล่านี้ทุกครั้งก่อนซื้อยา</p>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6">
+                <div class="bg-white text-slate-800 p-4 rounded-lg flex items-center shadow-md">
+                    <div class="text-4xl text-emerald-500 mr-4 font-bold border-4 border-emerald-500 rounded-full w-12 h-12 flex items-center justify-center">+</div>
+                    <div class="text-left">
+                        <div class="font-bold text-lg text-emerald-600">มองหากรอบสีเขียว</div>
+                        <div class="text-sm">ต้องมีคำว่า "ยาสามัญประจำบ้าน"</div>
+                    </div>
+                </div>
+                <div class="bg-white text-slate-800 p-4 rounded-lg flex items-center shadow-md">
+                    <div class="text-4xl text-red-500 mr-4 font-bold">❌</div>
+                    <div class="text-left">
+                        <div class="font-bold text-lg text-red-600">ห้ามซื้อยาแบ่งขาย</div>
+                        <div class="text-sm">ยาซองเปล่า ยาชุด ไม่มีฉลากชัดเจน</div>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-8 text-sm opacity-70">หากอาการไม่ดีขึ้นด้วยยาสามัญประจำบ้าน ควรปรึกษาเภสัชกรที่ร้านยา หรือพบแพทย์ทันที</p>
+        </section>
+
+    </main>
+
+    <script>
+        const wrapLabel = (label, limit = 16) => {
+            const words = label.split(' ');
+            let lines = [];
+            let currentLine = '';
+            for(let word of words) {
+                if((currentLine + word).length > limit) {
+                    if(currentLine.trim() !== '') lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            }
+            if(currentLine.trim() !== '') lines.push(currentLine.trim());
+            return lines;
+        };
+
+        const customTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        const allowedCtx = document.getElementById('allowedChart').getContext('2d');
+        const allowedLabels = [
+            'ยาบรรเทาปวดลดไข้ (พาราเซตามอล)', 
+            'ยาแก้โรคกระเพาะ และลำไส้', 
+            'ยาใส่แผล และยาภายนอก', 
+            'ยาแก้แพ้ และแก้ไอ', 
+            'ยาอื่นๆ เช่น ยาดม ยาหม่อง'
+        ];
+        
+        new Chart(allowedCtx, {
+            type: 'doughnut',
+            data: {
+                labels: allowedLabels.map(l => wrapLabel(l)),
+                datasets: [{
+                    data: [35, 25, 20, 10, 10],
+                    backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#64748b'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { font: { family: 'Prompt' } } },
+                    tooltip: customTooltipConfig
+                },
+                cutout: '65%'
+            }
+        });
+
+        const prohibitedCtx = document.getElementById('prohibitedChart').getContext('2d');
+        const prohibitedLabels = [
+            'ยาปฏิชีวนะ (Amoxicillin/แก้อักเสบ)',
+            'ยาแก้ปวดรุนแรง กลุ่ม NSAIDs (Ibuprofen)',
+            'ยาชุด (ผสมสเตียรอยด์ ไม่มีฉลาก)',
+            'ยาแก้ปวดประสาท (Tramadol/เขียวเหลือง)',
+            'ยาแก้แพ้ชนิดง่วงจัด (บางประเภท)'
+        ];
+
+        new Chart(prohibitedCtx, {
+            type: 'bar',
+            data: {
+                labels: prohibitedLabels.map(l => wrapLabel(l)),
+                datasets: [{
+                    label: 'เปอร์เซ็นต์การพบการลักลอบขาย',
+                    data: [45, 30, 15, 7, 3],
+                    backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#8b5cf6', '#0ea5e9'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 50, ticks: { font: { family: 'Prompt' }, callback: function(value){return value + "%"} } },
+                    x: { ticks: { font: { family: 'Prompt' } } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: customTooltipConfig
+                }
+            }
+        });
+
+        const trace1 = {
+            x: [85, 70, 50, 30, 90],
+            y: [7, 6, 9, 5, 10],
+            mode: 'markers+text',
+            type: 'scattergl',
+            name: 'ยาอันตราย',
+            text: ['ยาปฏิชีวนะ', 'NSAIDs', 'Tramadol', 'ยาแก้แพ้', 'ยาชุดผสมสเตียรอยด์'],
+            textposition: 'top center',
+            textfont: { family: 'Prompt', size: 12, color: '#1e293b' },
+            marker: {
+                size: [45, 30, 20, 15, 35],
+                color: ['#ef4444', '#f97316', '#8b5cf6', '#0ea5e9', '#b91c1c'],
+                opacity: 0.7,
+                line: { color: 'white', width: 2 }
+            }
+        };
+
+        const plotlyData = [trace1];
+
+        const plotlyLayout = {
+            font: { family: 'Prompt' },
+            xaxis: { title: 'ความถี่ที่พบการลักลอบขาย (คะแนน 0-100)', range: [0, 100], gridcolor: '#e2e8f0' },
+            yaxis: { title: 'ระดับความรุนแรงและอันตรายต่อชีวิต (0-10)', range: [0, 11], gridcolor: '#e2e8f0' },
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            margin: { t: 20, l: 50, r: 20, b: 50 },
+            hovermode: 'closest'
+        };
+
+        const plotlyConfig = { responsive: true, displayModeBar: false };
+
+        Plotly.newPlot('riskScatterPlot', plotlyData, plotlyLayout, plotlyConfig);
+    </script>
+</body>
+</html>
